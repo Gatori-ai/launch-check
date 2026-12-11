@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-night.png">
-    <img src="assets/banner.png" alt="Launch Check. Your AI says the site is live. This visits it and proves it. Brought to you by Gatori.ai" width="100%">
+    <img src="assets/banner.png" alt="Launch Check. Proof that your site works. Brought to you by Gatori.ai" width="100%">
   </picture>
 </p>
 
