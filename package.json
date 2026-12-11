@@ -1,0 +1,15 @@
+{
+  "name": "launch-check",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Your AI says the site is live. This visits it and proves it: every link, picture, form and share preview, with a plain report of what to fix.",
+  "type": "module",
+  "bin": { "launch": "bin/launch.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node bin/launch.mjs serve --open",
+    "demo": "node bin/launch.mjs demo --open",
+    "test": "node --test"
+  }
+}

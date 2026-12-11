@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" role="img" aria-label="Rings widening like one slow breath">
+<rect width="640" height="520" fill="#FBF8F2"/>
+<g fill="none" stroke="#8FA58A" stroke-width="2">
+<circle cx="320" cy="270" r="230" opacity=".25"/><circle cx="320" cy="270" r="190" opacity=".4"/><circle cx="320" cy="270" r="150" opacity=".55"/><circle cx="320" cy="270" r="110" opacity=".75"/>
+</g>
+<circle cx="320" cy="270" r="72" fill="#1F3B3A"/>
+<circle cx="320" cy="270" r="26" fill="#C2643D"/>
+<path d="M40 440 Q 180 380 320 440 T 600 440" fill="none" stroke="#1F3B3A" stroke-width="2" opacity=".5"/>
+</svg>

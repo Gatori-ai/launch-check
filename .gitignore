@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+*.tmp-*
+
+# Your reports. A fork of a public repository is public.
+/reports

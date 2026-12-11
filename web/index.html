@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Launch Check</title>
+<link rel="stylesheet" href="/ink.css">
+<style>
+  .verdict { position: relative; padding-right: 150px; }
+  .verdict h1 { font-size: 34px; margin: 0 0 6px; overflow-wrap: anywhere; }
+  .verdict .line { font-size: 23px; color: var(--ink); margin: 0 0 8px; }
+  .stamp { position: absolute; top: 20px; right: 18px; font: 700 15px/1 var(--mono); letter-spacing: .12em; padding: 9px 10px; border: 2px solid currentColor; border-radius: 3px; transform: rotate(4deg); color: var(--red); text-align: center; }
+  .stamp.pass { color: #3f7a4a; }
+  .counts { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 17px; color: var(--muted); }
+  .counts b { color: var(--ink); font-weight: 500; font-size: 22px; margin-right: 5px; }
+  h2.part { margin: 34px 0 6px; }
+  .finding { background: var(--paper); border: 1px solid var(--line-strong); border-left: 3px solid var(--red); border-radius: 4px; padding: 16px 20px; margin: 12px 0; }
+  .finding.note { border-left-color: #a8823a; }
+  .finding h3 { margin: 0 0 4px; font-size: 21px; }
+  .finding .where { font: 13px/1.5 var(--mono); color: var(--muted); margin: 0 0 8px; overflow-wrap: anywhere; }
+  .finding p { margin: 0 0 6px; overflow-wrap: anywhere; }
+  .finding .fix { color: var(--ink); margin: 0; }
+  .finding .fix b { color: var(--red); font-weight: 500; }
+  .finding.note .fix b { color: #a8823a; }
+  .say { font-size: 21px; color: var(--ink); border-left: 2px solid var(--red); padding: 2px 0 2px 16px; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  th { color: var(--muted); font-weight: 400; font-size: 15px; }
+  ul.plain { margin: 6px 0 0; padding-left: 20px; font-size: 17px; }
+  ul.plain li::marker { color: var(--red); }
+  .earlier a { display: block; padding: 5px 0; font-size: 17px; }
+  @media (max-width: 600px) { .verdict { padding-right: 0; } .stamp { position: static; display: inline-block; margin-bottom: 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <img class="mark" src="/assets/gatori-enso.png" alt="">
+    <a class="name" href="/">Launch Check<i>.</i></a>
+  </div>
+
+  <section class="card" id="empty" hidden>
+    <h2>Check your site before you share the link</h2>
+    <p class="hint">Launch Check visits your site and tests every link, picture, form and share preview. This page shows what it found and how to fix each thing.</p>
+    <p>In your AI assistant, say:</p>
+    <p class="say">Check my site at &hellip;</p>
+    <p class="hint">No site yet? Say &quot;show me the Launch Check sample&quot; to see a report for Maya Okafor, a made-up breathwork coach.</p>
+  </section>
+
+  <div id="report"></div>
+</main>
+<footer>
+  <img class="mark" src="/assets/gatori-enso.png" alt="">
+  <span>Brought to you by <a href="https://gatori.ai">Gatori.ai</a></span>
+</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var last = '', file = new URLSearchParams(location.search).get('file') || '';
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(count, one, many) { return '<li><b>' + count + '</b>' + (count === 1 ? one : many) + '</li>'; }
+  function when(iso) { var d = new Date(iso); return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + ' at ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+  function where(f) { return f.pages.length > 1 ? f.pages[0] + ' and ' + (f.pages.length - 1) + ' other page' + (f.pages.length > 2 ? 's' : '') : f.pages[0]; }
+  function finding(f) {
+    return '<div class="finding ' + esc(f.level) + '"><h3>' + esc(f.title) + '</h3><div class="where">' + esc(where(f)) + '</div><p>' + esc(f.what) + '</p><p class="fix"><b>The fix.</b> ' + esc(f.fix) + '</p></div>';
+  }
+  function draw(j) {
+    var r = j.report;
+    $('empty').hidden = !!r;
+    if (!r) { $('report').innerHTML = ''; return; }
+    var fixes = r.findings.filter(function (f) { return f.level === 'fix'; });
+    var notes = r.findings.filter(function (f) { return f.level === 'note'; });
+    var c = r.counts, s = r.summary;
+    var stamp = !s.reached ? 'NO ANSWER' : s.pass ? 'PASS' : s.fixes + ' TO FIX';
+    var safe = /^https?:\/\//.test(r.site);
+    var h = '<section class="card verdict"><span class="stamp' + (s.pass ? ' pass' : '') + '">' + stamp + '</span>' +
+      '<h1>' + esc(r.name || r.host) + '</h1><p class="line">' + esc(s.line) + '</p>' +
+      '<p class="hint">Checked ' + (safe ? '<a href="' + esc(r.site) + '">' + esc(r.site) + '</a>' : esc(r.site)) + ' on ' + esc(when(r.checkedAt)) + '.</p>' +
+      '<ul class="counts">' + n(c.pages, 'page', 'pages') + n(c.links, 'link', 'links') + n(c.pictures, 'picture', 'pictures') + n(c.forms, 'form', 'forms') + '</ul></section>';
+    if (fixes.length) h += '<h2 class="part">Fix before you share the link</h2>' + fixes.map(finding).join('') +
+      '<section class="card"><p>In your AI assistant, say:</p><p class="say">Fix what Launch Check found, then check again.</p></section>';
+    if (notes.length) h += '<h2 class="part">Worth a look</h2><p class="hint">These do not hold up the launch. Read them once.</p>' + notes.map(finding).join('');
+    if (r.forms.length) h += '<h2 class="part">Forms and where they send</h2><section class="card"><table><tr><th>Page</th><th>Form</th><th>Fields</th><th>Sends to</th></tr>' +
+      r.forms.map(function (f) { return '<tr><td>' + esc(f.page) + '</td><td>' + esc(f.name) + '</td><td>' + esc(f.fields.join(', ') || 'none') + '</td><td>' + esc(f.sends) + '</td></tr>'; }).join('') +
+      '</table><p class="hint">No form was submitted. Send one test entry through each form yourself.</p></section>';
+    h += '<section class="card"><details><summary>Pages visited (' + r.pages.length + ')</summary><ul class="plain">' + r.pages.map(function (p) { return '<li>' + esc(p.path) + (p.title ? ' <span class="hint">' + esc(p.title) + '</span>' : '') + '</li>'; }).join('') + '</ul></details>' +
+      '<details><summary>What this check cannot see</summary><ul class="plain">' + j.cannotSee.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></details>' +
+      (j.earlier.length > 1 ? '<details class="earlier"><summary>Every saved report (' + j.earlier.length + ')</summary>' + j.earlier.map(function (e) { return '<a href="/?file=' + encodeURIComponent(e.file) + '">' + esc(e.name) + ', ' + esc(when(e.checkedAt)) + ': ' + esc(e.line) + '</a>'; }).join('') + '</details>' : '') +
+      '</section><p class="hint">Launch Check sent ' + c.requests + ' GET and HEAD requests and nothing else. The full report is saved as ' + esc(j.file) + '.md in your reports folder.</p>';
+    $('report').innerHTML = h;
+  }
+  function load() {
+    fetch('/api/report' + (file ? '?file=' + encodeURIComponent(file) : ''), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var key = JSON.stringify(j); if (key === last) return; last = key; draw(j);
+    }).catch(function () {});
+  }
+  load(); setInterval(load, 3000);
+})();
+</script>
+</body>
+</html>

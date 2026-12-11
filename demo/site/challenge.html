@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The free 5-day breath challenge | Maya Okafor</title>
+<meta name="description" content="Five days, five minutes a day, one email each morning. A free breath challenge from Maya Okafor.">
+<meta property="og:title" content="The free 5-day breath challenge | Maya Okafor">
+<meta property="og:image" content="/images/share.png">
+<link rel="icon" href="/images/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site">
+  <a class="name" href="/"><img src="/images/mark.svg" alt=""> Maya Okafor</a>
+  <nav>
+    <a href="/sessions.html">Sessions</a>
+    <a href="/steady.html">Steady, the course</a>
+    <a href="/challenge.html">Free challenge</a>
+    <a href="/retreat.html">Retreats</a>
+  </nav>
+</header>
+<main>
+<h1>The 5-day breath challenge</h1>
+<p class="lead">One email each morning for five days. Each has a five-minute practice and a note on what is happening in your body while you do it.</p>
+
+<h2>The five days</h2>
+<ol class="weeks">
+  <li>The long exhale</li>
+  <li>Breathing through your nose all day</li>
+  <li>Box breathing</li>
+  <li>The sigh that resets you</li>
+  <li>Ten quiet minutes before bed</li>
+</ol>
+
+<form class="join" id="challenge-signup">
+  <h3>Join the next round</h3>
+  <p>It starts on Monday. About 2,400 people have done it so far.</p>
+  <label for="first">First name</label>
+  <input id="first" name="first_name" type="text" autocomplete="given-name">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email">
+  <button class="btn" type="submit">Send me day one</button>
+</form>
+</main>
+<footer class="site">
+  <span>&copy; 2026 Maya Okafor Breathwork</span>
+  <a href="https://www.instagram.com/">Instagram</a>
+  <a href="https://www.youtube.com/">YouTube</a>
+  <a href="/sessions.html#book">Book a session</a>
+  <span class="made-up">Maya Okafor is a made-up breathwork coach. This sample site ships with Launch Check, and its faults are planted on purpose.</span>
+</footer>
+<script>
+  // Shows which Monday the next round starts.
+  const MAILER_SECRET_KEY = "sample-secret-key-do-not-use-0000";
+  const next = new Date();
+  next.setDate(next.getDate() + ((8 - next.getDay()) % 7 || 7));
+  document.querySelector('.join p').textContent = 'It starts on Monday, ' + next.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '. About 2,400 people have done it so far.';
+</script>
+</body>
+</html>
