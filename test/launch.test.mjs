@@ -156,7 +156,7 @@ test('forms: where each one sends, and nothing is submitted', async () => {
 test('head tags, anchors across pages, missing files and the page limit', async () => {
   const server = await site({
     'index.html': '<!DOCTYPE html><html><head></head><body><h1>Hello</h1><a href="/two.html#there">Two</a><a href="/two.html#nowhere">Lost</a><a href="/guide.pdf">Guide</a><a href="mailto:maya">Mail</a><a href="tel:+15550100200">Call</a><img src="/share.png"><link rel="stylesheet" href="/gone.css"></body></html>',
-    'two.html': page('<h2 id="there">There</h2><a href="/three.html">Three</a><p>TODO write this part. {{ first_name }}</p>', '<meta name="robots" content="noindex">'),
+    'two.html': page('<script>var card = \'<a href="/built-by-script.html"><img src="/\' + name + \'.png"></a>\';</script><h2 id="there">There</h2><a href="/three.html">Three</a><p>TODO write this part. {{ first_name }}</p><p>The long exhale works because it gives your nervous system something to do. Breathe in for four and out for eight, and your heart rate follows.</p>', '<meta name="robots" content="noindex">'),
     'three.html': page('<a href="/four.html">Four</a>'),
     'four.html': page('<p>Never read.</p>'),
   });

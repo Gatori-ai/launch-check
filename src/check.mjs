@@ -191,7 +191,10 @@ export async function check(address, options = {}) {
 
   function read(res, html) {
     const page = pathOf(res.url);
-    const clean = stripComments(html);
+    const whole = stripComments(html);
+    const scripts = blocks(whole, 'script');
+    // Tags are read with script and style bodies emptied, so markup a script builds as text is left alone.
+    const clean = whole.replace(/(<(script|style)\b[^>]*>)[\s\S]*?(<\/\2\s*>)/gi, '$1$3');
     const baseTag = tags(clean, 'base')[0]?.attrs.href;
     let base = new URL(res.url);
     if (baseTag) { try { base = new URL(baseTag, res.url); } catch { /* keep the page address */ } }
@@ -201,7 +204,6 @@ export async function check(address, options = {}) {
     const title = text(blocks(clean, 'title')[0]?.inner || '');
     const metas = tags(clean, 'meta').map((m) => m.attrs);
     const meta = (name) => (metas.find((m) => (m.name || m.property || '').toLowerCase() === name)?.content || '').trim();
-    const scripts = blocks(clean, 'script');
     const inline = scripts.filter((s) => !s.attrs.src).map((s) => s.inner).join('\n');
     const words = text(clean);
 
